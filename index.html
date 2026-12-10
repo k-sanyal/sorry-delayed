@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sorry, Delayed</title>
+    <meta name="description" content="A sunlit desk where the weather is watercolor, the routes are thread, and every delay becomes a poster." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="A desk with a map, lit by afternoon sun"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">Sorry, Delayed</div>
+      <p id="status" class="status" aria-live="polite"></p>
+      <nav class="views" aria-label="Camera views">
+        <button type="button" class="view-btn is-active" data-view="desk">Desk</button>
+        <button type="button" class="view-btn" data-view="map">Map</button>
+        <button type="button" class="view-btn" data-view="board">Board</button>
+      </nav>
+    </header>
+
+    <section class="intro" aria-live="polite">
+      <p class="lede">Plan a day of paper planes on paper.<br />Use the hairdryer to put out the rain.</p>
+    </section>
+
+    <footer class="bottombar">
+      <form id="seed-form" class="seed" autocomplete="off">
+        <label for="seed-input">Day No.</label>
+        <input id="seed-input" type="text" maxlength="32" spellcheck="false" />
+        <button type="button" id="new-day">New day</button>
+      </form>
+
+      <div class="day">
+        <button type="button" id="play" class="play" aria-label="Play the day">Play</button>
+        <div class="speeds" role="group" aria-label="Speed">
+          <button type="button" class="speed-btn is-active" data-speed="1">1x</button>
+          <button type="button" class="speed-btn" data-speed="2">2x</button>
+          <button type="button" class="speed-btn" data-speed="4">4x</button>
+        </div>
+        <div id="dayline" class="dayline" role="progressbar" aria-label="Time of day" aria-valuemin="6" aria-valuemax="20" aria-valuenow="6">
+          <span id="dayline-fill"></span>
+        </div>
+        <span id="clock" class="clock">06:00</span>
+      </div>
+
+    </footer>
+
+    <dialog id="slip-view" class="slip-view" aria-label="Poster slip">
+      <div id="slip-frame" class="slip-frame"></div>
+      <div class="slip-bar">
+        <button type="button" id="slip-prev" class="view-btn" aria-label="Previous slip">&larr; Prev</button>
+        <span id="slip-count" class="slip-count"></span>
+        <button type="button" id="slip-next" class="view-btn" aria-label="Next slip">Next &rarr;</button>
+        <button type="button" id="slip-download" class="play">Download PNG</button>
+        <button type="button" id="slip-close" class="view-btn">Close</button>
+      </div>
+    </dialog>
+
+    <section id="dryer" class="dryer" hidden aria-label="Hairdryer">
+      <div class="dryer-head">
+        <span class="dryer-name">Hairdryer</span>
+        <span id="dryer-state" class="dryer-state" aria-live="polite">Ready</span>
+      </div>
+      <div class="dryer-bar" aria-hidden="true"><span id="dryer-heat"></span></div>
+      <p class="dryer-help">Hold the mouse on the paper to blow the paint away</p>
+    </section>
+
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

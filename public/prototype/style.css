@@ -1,0 +1,411 @@
+/* Sorry, Delayed — paper prototype. No JavaScript.
+   State = hidden checkboxes. Rules = :has() selectors.
+   Time = one CSS animation clock that only runs after "Start the day". */
+
+@property --hour {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 6;
+}
+
+:root {
+  --day: 48s;
+  --flight: 6s;
+  --grace: 1.5s;
+  --paper: #e6d3ae;
+  --thread: #b3242a;
+  --ink-ontime: #3b2fd1;
+  --ink-late: #d9462b;
+  --ink-cancel: #1c1a17;
+  --slip-paper: #f3eee2;
+  --ui: #fbf6ec;
+  font-family: 'Inter Tight', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ui);
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 35, 20, 0.06) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, rgba(255, 220, 170, 0.05) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, #8a5c3b, #6e4529);
+  overflow-x: hidden;
+}
+
+.state { position: absolute; opacity: 0; pointer-events: none; }
+
+/* ---------- top and bottom bars ---------- */
+
+.topbar, .bottombar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 32px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(30, 18, 8, 0.5);
+  z-index: 5;
+}
+.topbar { top: 0; justify-content: space-between; }
+.title { font-size: 1rem; }
+.tag { opacity: 0.7; }
+.bottombar { bottom: 0; }
+
+.start {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ui);
+  color: #2b2118;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.need { opacity: 0.85; }
+
+.dayline {
+  flex: 1;
+  height: 2px;
+  background: rgba(251, 246, 236, 0.3);
+}
+.dayline .fill {
+  display: block;
+  height: 100%;
+  background: var(--ui);
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: grow var(--day) linear forwards;
+}
+
+.clock { min-width: 3.5em; font-variant-numeric: tabular-nums; animation: hours var(--day) linear forwards; }
+.clock::after { counter-reset: h var(--hour); content: counter(h, decimal-leading-zero) ':00'; }
+
+/* ---------- desk, paper, light ---------- */
+
+.desk {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 80px 24px 100px;
+}
+
+.paper {
+  position: relative;
+  width: min(88vw, 980px, calc((100vh - 200px) * 1.414));
+  aspect-ratio: 42 / 29.7;
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 85, 80, 0.12) 0 1px, transparent 1px calc(100% / 14)),
+    repeating-linear-gradient(0deg, rgba(90, 85, 80, 0.12) 0 1px, transparent 1px calc(100% / 9.9)),
+    var(--paper);
+  box-shadow: 0 2px 2px rgba(40, 25, 10, 0.25), 0 30px 60px -20px rgba(40, 25, 10, 0.55);
+}
+
+.light {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: soft-light;
+  background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(255, 248, 225, 0.22) 70px 110px);
+  background-size: 200% 200%;
+  animation: sweep var(--day) linear forwards, tint var(--day) linear forwards;
+}
+
+.note {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-shadow: 0 1px 10px rgba(30, 18, 8, 0.6);
+}
+.during { display: none; }
+
+/* ---------- pins ---------- */
+
+.pin {
+  position: absolute;
+  left: calc(var(--u) * 1%);
+  top: calc(var(--v) * 1%);
+  z-index: 1;
+  padding-left: 16px;
+  transform: translate(-7px, -7px);
+  color: #3a3028;
+  font: italic 0.85rem Georgia, serif;
+  white-space: nowrap;
+  text-shadow: none;
+  pointer-events: none;
+}
+.pin::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7a6e, #c4161c 55%, #6e0b0e);
+  box-shadow: 2px 3px 3px rgba(40, 20, 10, 0.4);
+}
+.pin b { font: 700 0.6rem 'Inter Tight', sans-serif; letter-spacing: 0.1em; margin-right: 4px; }
+
+/* ---------- threads and planes ---------- */
+
+.route {
+  position: absolute;
+  left: calc(var(--u) * 1%);
+  top: calc(var(--v) * 1% - 9px);
+  width: calc(var(--len) * 1%);
+  height: 18px;
+  transform-origin: 0 50%;
+  transform: rotate(calc(var(--deg) * 1deg));
+  z-index: 2;
+}
+
+.thread {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.thread::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  border-top: 2px dashed rgba(120, 60, 50, 0.45);
+}
+.thread:hover::after { border-top-color: rgba(179, 36, 42, 0.8); }
+
+.plane {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 22px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background: #fffaf0;
+  clip-path: polygon(100% 50%, 0 0, 22% 50%, 0 100%);
+  filter: drop-shadow(1px 3px 2px rgba(40, 25, 10, 0.4));
+  animation: fly var(--flight) ease-in-out var(--dep) forwards;
+}
+
+/* ---------- storms (watercolor) ---------- */
+
+.storm {
+  position: absolute;
+  left: calc(var(--u) * 1%);
+  top: calc(var(--v) * 1%);
+  width: calc(var(--size) * 1%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 1.4s ease, filter 1.4s ease;
+}
+
+.paint {
+  position: absolute;
+  inset: 0;
+  border-radius: 46% 54% 41% 59% / 57% 43% 60% 40%;
+  background:
+    radial-gradient(circle at 40% 45%, rgba(58, 84, 140, 0.55) 0 45%, rgba(40, 62, 118, 0.75) 60%, rgba(40, 62, 118, 0) 71%),
+    radial-gradient(circle at 65% 60%, rgba(84, 70, 140, 0.45) 0 40%, rgba(60, 50, 120, 0) 66%);
+  mix-blend-mode: multiply;
+  filter: blur(2px);
+  opacity: 0;
+  transform: scale(0.2);
+  animation: bloom 2.5s ease-out var(--bloom) forwards, drift var(--day) linear var(--bloom) forwards;
+}
+
+/* ---------- slips board ---------- */
+
+.board {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 40px;
+  background:
+    radial-gradient(rgba(70, 40, 15, 0.25) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    #b98a5a;
+  visibility: hidden;
+  opacity: 0;
+  animation: reveal 1s ease var(--day) forwards;
+}
+.board h2 { margin: 0; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+.slips { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+
+.slip {
+  display: none;
+  position: relative;
+  width: 170px;
+  aspect-ratio: 1 / 1.414;
+  box-shadow: 0 12px 24px -10px rgba(40, 20, 5, 0.6);
+}
+.slip::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 3;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7a6e, #c4161c 55%, #6e0b0e);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 12px 12px;
+  color: var(--slip-paper);
+  overflow: hidden;
+}
+.face small { font-size: 0.55rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.face p { margin: 0; font-size: 0.6rem; line-height: 1.35; }
+.cancelled { background: var(--ink-cancel); }
+.ontime { background: var(--ink-ontime); }
+.late { background: var(--ink-late); opacity: 0; }
+
+.landed {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: show 0.4s ease calc(var(--dep) + var(--flight)) forwards;
+}
+.landed .late { animation: show 0.01s linear var(--grace) forwards; animation-play-state: paused; }
+
+/* The poster: the city name cut in two slices, pushed apart more the worse it went. */
+.word {
+  --shift: 0%;
+  position: relative;
+  color: transparent;
+  font-weight: 900;
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transform: scaleY(2.2);
+  transform-origin: left center;
+}
+.word::before, .word::after {
+  content: attr(data-w);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--slip-paper);
+}
+.word::before { clip-path: inset(0 0 50% 0); transform: translateX(calc(var(--shift) * -1)); }
+.word::after { clip-path: inset(50% 0 0 0); transform: translateX(var(--shift)); }
+.late .word { --shift: 9%; }
+.cancelled .word { --shift: 20%; }
+
+.again {
+  color: #2b2118;
+  background: var(--ui);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* ================= THE RULES ================= */
+
+/* 1. Nothing moves until the day starts. Everything timed has the class .day. */
+.day { animation-play-state: paused; }
+body:has(#play:checked) .day { animation-play-state: running; }
+.light { animation-play-state: paused; }
+body:has(#play:checked) .light { animation-play-state: running; }
+
+/* 2. Tie a thread: the dashed line turns into red thread, a plane waits at the gate, a slip is promised. */
+body:has(#tie-1:checked) .r1 .thread::after,
+body:has(#tie-2:checked) .r2 .thread::after,
+body:has(#tie-3:checked) .r3 .thread::after,
+body:has(#tie-4:checked) .r4 .thread::after {
+  border-top: 2px solid var(--thread);
+  box-shadow: 0 2px 2px rgba(60, 20, 10, 0.25);
+}
+body:has(#tie-1:checked) .r1 .plane,
+body:has(#tie-2:checked) .r2 .plane,
+body:has(#tie-3:checked) .r3 .plane,
+body:has(#tie-4:checked) .r4 .plane { display: block; }
+body:has(#tie-1:checked) .slip-1,
+body:has(#tie-2:checked) .slip-2,
+body:has(#tie-3:checked) .slip-3,
+body:has(#tie-4:checked) .slip-4 { display: block; }
+
+/* 3. No thread, no day. */
+body:not(:has(.tie:checked)) .start { opacity: 0.35; pointer-events: none; }
+body:has(.tie:checked) .need { display: none; }
+
+/* 4. Once the day runs: routes are locked, the hairdryer is out. */
+body:has(#play:checked) .start,
+body:has(#play:checked) .plan { display: none; }
+body:has(#play:checked) .during { display: inline; }
+body:has(#play:checked) .thread { pointer-events: none; }
+body:has(#play:checked) .storm {
+  pointer-events: auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='26' cy='14' r='11' fill='%23e3b23c'/%3E%3Ccircle cx='26' cy='14' r='5' fill='%23b8862a'/%3E%3Crect x='1' y='9' width='17' height='10' rx='2' fill='%23222'/%3E%3Crect x='23' y='22' width='7' height='16' rx='3' fill='%23e3b23c'/%3E%3C/svg%3E") 2 14, pointer;
+}
+
+/* 5. The hairdryer: a dried storm fades away and stops blocking. */
+body:has(#dry-1:checked) .s1,
+body:has(#dry-2:checked) .s2,
+body:has(#dry-3:checked) .s3 { opacity: 0; filter: blur(8px); pointer-events: none; }
+
+/* 6. THE CORE RULE. Wet paint on a thread grounds its plane.
+      Storm 1 sits on route 1, storm 2 on route 2, storm 3 on route 3. Route 4 is clear.
+      A paused animation does not count down its delay either, so the plane
+      (and its "landed" slip) slip later by exactly as long as the paint stays wet. */
+body:has(#play:checked):has(#dry-1:not(:checked)) .r1-move,
+body:has(#play:checked):has(#dry-2:not(:checked)) .r2-move,
+body:has(#play:checked):has(#dry-3:not(:checked)) .r3-move { animation-play-state: paused; }
+
+/* 7. On time or delayed? A second clock on each slip that runs ONLY while its
+      plane is grounded by wet paint. Over --grace of waiting and the slip turns red. */
+body:has(#play:checked):has(#dry-1:not(:checked)) .r1-wait .late,
+body:has(#play:checked):has(#dry-2:not(:checked)) .r2-wait .late,
+body:has(#play:checked):has(#dry-3:not(:checked)) .r3-wait .late { animation-play-state: running; }
+
+/* ---------- keyframes ---------- */
+
+@keyframes hours { to { --hour: 20; } }
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes fly { to { left: 100%; } }
+@keyframes bloom { to { opacity: 1; transform: scale(1); } }
+@keyframes drift { to { translate: 12% 4%; } }
+@keyframes show { to { opacity: 1; } }
+@keyframes reveal { to { visibility: visible; opacity: 1; } }
+@keyframes sweep { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
+@keyframes tint {
+  0% { background-color: rgba(255, 255, 255, 0); }
+  50% { background-color: rgba(255, 190, 110, 0.25); }
+  85% { background-color: rgba(220, 110, 60, 0.35); }
+  100% { background-color: rgba(40, 30, 80, 0.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light { animation: none; }
+}
