@@ -3,3 +3,6 @@ dist
 .DS_Store
 .claude
 references
+CLAUDE.md
+PRESENTATION.md
+public/prototype

@@ -5,8 +5,6 @@ A calm, sunlit 3D desk in the browser. The weather is watercolor, the routes are
 - Play: `npm install`, then `npm run dev`
 - Tests: `npm test`
 - Build: `npm run build` (static site in `dist/`)
-- Paper prototype (HTML + CSS only): `/prototype/`
-- How the code works: [PRESENTATION.md](PRESENTATION.md)
 
 Made with Three.js and Vite.
 
