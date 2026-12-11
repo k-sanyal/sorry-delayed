@@ -1,6 +1,6 @@
 const BASE = `${import.meta.env.BASE_URL}audio/`;
-const MUSIC_VOLUME = 0.35;
-const DRYER_VOLUME = 0.6;
+const MUSIC_VOLUME = 0.15;
+const DRYER_VOLUME = 0.25;
 const DRYER_FADE_SECONDS = 0.15;
 const MUTE_KEY = 'sorry-delayed:muted';
 

@@ -53,9 +53,6 @@ useHairdryerModel(props.hairdryer);
 useOrganizerModel(props.organizer);
 loadPinTemplate().then((t) => { if (t) setPinModel(t); });
 const dryer = createHairdryer({ canvas, camera, paper: props.paper, prop: props.hairdryer, isLive: () => playing });
-const dryerBox = $('dryer');
-const dryerHeat = $('dryer-heat');
-const dryerState = $('dryer-state');
 const slipDialog = $('slip-view');
 const slipFrame = $('slip-frame');
 const slipCount = $('slip-count');
@@ -236,14 +233,6 @@ function finishDay() {
 
 const sound = createSound($('mute'));
 
-function updateDryerMeter() {
-  dryerBox.hidden = canEdit() || hour >= DAY_END_HOUR;
-  dryerHeat.style.transform = `scaleX(${dryer.heat.toFixed(3)})`;
-  dryerBox.classList.toggle('is-hot', dryer.overheated);
-  dryerBox.classList.toggle('is-blowing', !!dryer.target);
-  const label = dryer.overheated ? `Cooling ${Math.ceil(dryer.coolSeconds)} s` : dryer.target ? 'Blowing' : 'Ready';
-  if (dryerState.textContent !== label) dryerState.textContent = label;
-}
 
 /** One slip per finished flight, pinned to the board; then look at the board. */
 async function printSlips() {
@@ -382,7 +371,6 @@ function tick(now) {
     if (hour >= DAY_END_HOUR) setPlaying(false);
   }
   dryer.update(dt);
-  updateDryerMeter();
   sound.update(dt, !!dryer.target);
   advanceSim();
   const caughtUp = simStep >= Math.floor((DAY_END_HOUR - DAY_START_HOUR) * SIM_STEPS_PER_HOUR);
