@@ -25,6 +25,7 @@ import { posterSpec } from './posters.js';
 import { drawPoster, loadPosterFont, downloadPoster } from './posterCanvas.js';
 import { createSlips } from './scene/slips.js';
 import { useHairdryerModel, useOrganizerModel, loadPinTemplate } from './scene/models.js';
+import { createSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
@@ -37,7 +38,7 @@ const clockOut = $('clock');
 const statusOut = $('status');
 const toast = $('toast');
 const intro = document.querySelector('.intro');
-const viewBtns = [...document.querySelectorAll('.view-btn')];
+const viewBtns = [...document.querySelectorAll('.view-btn[data-view]')];
 const speedBtns = [...document.querySelectorAll('.speed-btn')];
 
 const { renderer, scene, camera } = createStage(canvas);
@@ -233,6 +234,8 @@ function finishDay() {
   printSlips();
 }
 
+const sound = createSound($('mute'));
+
 function updateDryerMeter() {
   dryerBox.hidden = canEdit() || hour >= DAY_END_HOUR;
   dryerHeat.style.transform = `scaleX(${dryer.heat.toFixed(3)})`;
@@ -380,6 +383,7 @@ function tick(now) {
   }
   dryer.update(dt);
   updateDryerMeter();
+  sound.update(dt, !!dryer.target);
   advanceSim();
   const caughtUp = simStep >= Math.floor((DAY_END_HOUR - DAY_START_HOUR) * SIM_STEPS_PER_HOUR);
   if (hour >= DAY_END_HOUR && caughtUp && !dayClosed) finishDay();
